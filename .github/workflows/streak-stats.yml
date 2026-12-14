@@ -25,9 +25,15 @@ jobs:
           token: ${{ secrets.STREAK_STATS_TOKEN }}
 
       - name: Commit streak stats
+        env:
+          GIT_AUTHOR_NAME: ${{ github.repository_owner }}
+          GIT_AUTHOR_EMAIL: ${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f profile/streak.svg
-          git commit -m "Update streak stats" || exit 0
+          if [[ "$GITHUB_EVENT_NAME" != "schedule" ]] && git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit --allow-empty -m "Update streak stats"
           git push
